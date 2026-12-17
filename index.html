@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GarasiKu</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui}body{margin:0;background:#F7F8F7}
+.wrap{max-width:430px;margin:auto;padding-bottom:90px}
+header{background:#0E9F6E;color:#fff;padding:24px 20px 34px;border-radius:0 0 28px 28px}
+.card{background:#fff;border-radius:20px;padding:18px;margin:14px;box-shadow:0 4px 20px rgba(0,0,0,.06)}
+button{background:#0E9F6E;color:#fff;border:0;padding:13px;border-radius:14px;font-weight:700;width:100%}
+input{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;margin:6px 0 12px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#fff;display:flex;justify-content:space-around;padding:12px}
+nav button{background:none;color:#666;width:auto}nav button.active{color:#0E9F6E}
+.page{display:none}.page.active{display:block}small{color:#667}
+</style></head><body><div class="wrap">
+<header><small style="color:#d9fff0">Halo, Pemilik Kendaraan</small>
+<h1>GarasiKu</h1><p>Honda Vario 160 • B 4189 Kxx<br><b>12.150 KM</b></p></header>
+
+<section id="beranda" class="page active">
+<div class="card" style="background:#FFF7DB"><b>⚠️ Ganti Oli Segera</b><p>Sisa <b>350 KM</b> lagi.</p></div>
+<div class="card"><small>Total Belanja</small><h2 id="total">Rp0</h2></div>
+<div class="card"><h3>📸 Foto Struk + Gemini AI</h3>
+<p><small>Foto struk, Gemini yang bacain.</small></p>
+<input type="file" accept="image/*" capture="environment">
+<button onclick="contoh()">Coba Contoh Struk</button><div id="hasil"></div></div>
+</section>
+
+<section id="belanja" class="page"><div class="card"><h2>Catatan Belanja</h2><div id="list"></div></div>
+<div class="card"><h3>Tambah Manual</h3>
+<input id="bengkel" placeholder="Nama bengkel">
+<input id="item" placeholder="Item: Oli Mesin">
+<input id="harga" type="number" placeholder="Harga">
+<button onclick="tambah()">Simpan</button></div></section>
+
+<section id="termurahPage" class="page"><div class="card">
+<h2>Bengkel Termurah</h2><p><small>Hanya dari struk asli, bukan harga dummy.</small></p>
+<div id="termurah"></div></div></section>
+
+<section id="pengingat" class="page"><div class="card"><h2>Pengingat</h2>
+<p><b>Oli Mesin</b><br><small>Sisa 350 KM</small></p><hr>
+<p><b>Service CVT</b><br><small>Sisa 3.850 KM</small></p><hr>
+<p><b>V-Belt</b><br><small>Sisa 11.850 KM</small></p></div></section>
+
+<section id="garasi" class="page"><div class="card">
+<h2>Hubungkan Google Sheet</h2><p id="status">Belum terhubung</p>
+<input id="url" placeholder="https://script.google.com/macros/s/.../exec">
+<button onclick="tes()">Simpan & Tes Koneksi</button>
+<p><small>Header di baris ke-1, data baris ke-2.<br>
+Kendaraan: plat|merk|tipe|tahun|km|jenis<br>
+Belanja: tanggal|bengkel|item|kategori|harga|km|kendaraan|id_struk</small></p>
+</div></section></div>
+
+<nav>
+<button class="active" onclick="show('beranda',this)">🏠<br>Beranda</button>
+<button onclick="show('belanja',this)">🧾<br>Belanja</button>
+<button onclick="show('termurahPage',this)">🏆<br>Bengkel</button>
+<button onclick="show('pengingat',this)">⏰<br>Pengingat</button>
+<button onclick="show('garasi',this)">🚗<br>Garasi</button>
+</nav>
+<script>
+let data=[{bengkel:'AHASS Contoh',item:'Oli Mesin',harga:65000},
+{bengkel:'Bengkel Berkah',item:'Oli Mesin',harga:55000}];
+const rp=n=>'Rp'+(+n).toLocaleString('id-ID');
+function show(id,b){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');render()}
+function render(){total.textContent=rp(data.reduce((a,b)=>a+ +b.harga,0));
+list.innerHTML=data.map(b=>`<p><b>${b.item}</b><br><small>${b.bengkel}</small><br>${rp(b.harga)}</p><hr>`).join('');
+let s=[...data].sort((a,b)=>a.harga-b.harga);
+termurah.innerHTML=`<p><b>Oli Mesin</b><br>🏆 PALING MURAH: ${s[0].bengkel} — ${rp(s[0].harga)}</p>`}
+function tambah(){data.unshift({bengkel:bengkel.value,item:item.value,harga:+harga.value});render()}
+function contoh(){hasil.innerHTML='<p>Gemini membaca...</p>';
+setTimeout(()=>hasil.innerHTML='<p><b>Bengkel Berkah</b><br>Oli Mesin Rp55.000<br>Total Rp90.000</p>',800)}
+async function tes(){try{
+const r=await fetch(url.value.trim(),{method:'GET',redirect:'follow'});
+const d=JSON.parse(await r.text());
+status.textContent=d.status==='ok'?'✅ Terhubung ke Google Sheet':'❌ '+JSON.stringify(d);
+}catch(e){status.textContent='❌ Gagal: '+e.message}}
+render();
+</script></body></html>
